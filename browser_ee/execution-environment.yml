@@ -1,0 +1,36 @@
+version: 3
+
+images:
+  base_image:
+    name: quay.io/centos/centos:stream10
+
+dependencies:
+  python_interpreter:
+    package_system: python3.14
+    python_path: /usr/bin/python3.14
+  ansible_core:
+    package_pip: ansible-core>=2.22,<2.23
+  ansible_runner:
+    package_pip: ansible-runner
+  python:
+    - selenium
+    - webdriver-manager
+
+additional_build_steps:
+  prepend_base:
+    - RUN yum update -y
+    - RUN yum -y install epel-release
+    - RUN yum -y install xorriso sshpass zip
+
+  prepend_final:
+    - |-
+      RUN dnf install -y --allowerasing \
+        wget curl unzip libXScrnSaver \
+        libX11-xcb libXcomposite libXcursor libXdamage \
+        libXext libXi libXtst cups-libs libdrm libgbm \
+        libxshmfence alsa-lib atk at-spi2-atk gtk3 \
+        mesa-libEGL libxkbcommon nss && \
+        rpm --import https://dl-ssl.google.com/linux/linux_signing_key.pub && \
+        echo -e "[google-chrome]\nname=Google Chrome - \$basearch\nbaseurl=http://dl.google.com/linux/chrome/rpm/stable/\$basearch\nenabled=1\ngpgcheck=1\ngpgkey=https://dl-ssl.google.com/linux/linux_signing_key.pub" > /etc/yum.repos.d/google-chrome.repo && \
+        dnf install -y google-chrome-stable && \
+        dnf clean all

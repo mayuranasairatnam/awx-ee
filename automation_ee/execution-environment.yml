@@ -1,0 +1,57 @@
+---
+version: 3
+
+images:
+  base_image:
+    name: quay.io/centos/centos:stream10
+
+dependencies:
+  python_interpreter:
+    package_system: python3.14
+    python_path: /usr/bin/python3.14
+  ansible_core:
+    package_pip: ansible-core>=2.22,<2.23
+  ansible_runner:
+    package_pip: ansible-runner
+
+  galaxy:
+    collections:
+      - name: fortinet.fortios
+      - name: community.fortios
+      - name: fortinet.fortimanager
+      - name: ansible.netcommon
+      - name: community.network
+      - name: community.general
+      - name: ansible.utils
+      - name: awx.awx
+  python:
+    - netaddr
+    - fortiosapi
+    - pyvim
+    - pyvmomi
+    - aiohttp
+    - Jinja2
+    - jmespath
+    - requests
+    - asyncio
+    - netmiko
+    - odbcinst
+    - pyodbc
+    - pysnmp
+    - pyasn1
+    - pyasn1-modules
+  system:
+    - unixODBC [platform:rpm]
+    - python3.14-devel [platform:rpm compile]
+    - gcc [platform:rpm compile]
+    - unixODBC-devel [platform:rpm compile]
+
+additional_build_steps:
+  prepend_base:
+    - RUN yum update -y
+    - RUN dnf install -y dnf-plugins-core && dnf config-manager --set-enabled crb
+    - RUN yum -y install epel-release
+    - RUN yum -y install xorriso
+    - RUN yum -y install sshpass
+    - RUN yum -y install zip
+    - RUN yum -y install git
